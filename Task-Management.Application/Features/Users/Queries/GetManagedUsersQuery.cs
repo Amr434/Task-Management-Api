@@ -38,6 +38,7 @@ public class GetManagedUsersQueryHandler : IRequestHandler<GetManagedUsersQuery,
 
         var users = await _unitOfWork.Repository<User>().ListAllAsync();
         var dtos = users
+            .Where(u => !u.IsDeleted)
             .OrderByDescending(u => u.Role)
             .ThenBy(u => u.FirstName)
             .ThenBy(u => u.LastName)

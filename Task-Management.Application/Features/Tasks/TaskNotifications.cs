@@ -13,6 +13,12 @@ namespace Task_Management.Application.Features.Tasks;
 // TaskChangeNotificationBehavior, which calls this after every command).
 internal static class TaskNotifications
 {
+    // Ticking checklist items is frequent and small: it shows in the task's
+    // history but doesn't pop up for everyone on the task.
+    private static bool IsChecklistChange(TaskActivityType type) =>
+        type is TaskActivityType.ChecklistItemAdded or TaskActivityType.ChecklistItemCompleted
+            or TaskActivityType.ChecklistItemReopened or TaskActivityType.ChecklistItemDeleted;
+
     /// <summary>
     /// Sends each entry to its task's assignees plus <paramref name="alsoNotify"/>,
     /// never to the person who made the change. A failure here must not undo
@@ -33,6 +39,7 @@ internal static class TaskNotifications
                 // to), so its history entries would only repeat it.
                 var commentCreated = group.Any(e => e.Type == TaskActivityType.CommentAdded);
                 var toSend = group
+                    .Where(e => !IsChecklistChange(e.Type))
                     .Where(e => !commentCreated
                         || (e.Type != TaskActivityType.CommentAdded && e.Type != TaskActivityType.CommentAssigned))
                     .ToList();

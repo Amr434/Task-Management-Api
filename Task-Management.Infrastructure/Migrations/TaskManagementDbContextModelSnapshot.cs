@@ -124,6 +124,43 @@ namespace Task_Management.Infrastructure.Migrations
                     b.ToTable("Attachments");
                 });
 
+            modelBuilder.Entity("Task_Management.Domain.Entities.ChecklistItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CompletedById")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDone")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TaskItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompletedById");
+
+                    b.HasIndex("TaskItemId", "Order");
+
+                    b.ToTable("ChecklistItems");
+                });
+
             modelBuilder.Entity("Task_Management.Domain.Entities.Comment", b =>
                 {
                     b.Property<int>("Id")
@@ -612,6 +649,9 @@ namespace Task_Management.Infrastructure.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -633,6 +673,9 @@ namespace Task_Management.Infrastructure.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<int>("JobTitle")
@@ -747,6 +790,24 @@ namespace Task_Management.Infrastructure.Migrations
                     b.Navigation("TaskItem");
 
                     b.Navigation("UploadedBy");
+                });
+
+            modelBuilder.Entity("Task_Management.Domain.Entities.ChecklistItem", b =>
+                {
+                    b.HasOne("Task_Management.Domain.Entities.User", "CompletedBy")
+                        .WithMany()
+                        .HasForeignKey("CompletedById")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Task_Management.Domain.Entities.TaskItem", "TaskItem")
+                        .WithMany("ChecklistItems")
+                        .HasForeignKey("TaskItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompletedBy");
+
+                    b.Navigation("TaskItem");
                 });
 
             modelBuilder.Entity("Task_Management.Domain.Entities.Comment", b =>
@@ -982,6 +1043,8 @@ namespace Task_Management.Infrastructure.Migrations
                     b.Navigation("Activities");
 
                     b.Navigation("Attachments");
+
+                    b.Navigation("ChecklistItems");
 
                     b.Navigation("Comments");
 

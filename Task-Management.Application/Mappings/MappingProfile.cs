@@ -23,8 +23,11 @@ public class MappingProfile : Profile
         // Tasks
         CreateMap<TaskItem, TaskItemDto>()
             .ForMember(d => d.ProjectName, o => o.MapFrom(s => s.Project != null ? s.Project.Name : null))
-            .ForMember(d => d.SpaceName, o => o.MapFrom(s => s.Project != null && s.Project.Space != null ? s.Project.Space.Name : null));
+            .ForMember(d => d.SpaceName, o => o.MapFrom(s => s.Project != null && s.Project.Space != null ? s.Project.Space.Name : null))
+            .ForMember(d => d.ChecklistTotal, o => o.MapFrom(s => s.ChecklistItems.Count))
+            .ForMember(d => d.ChecklistDone, o => o.MapFrom(s => s.ChecklistItems.Count(c => c.IsDone)));
         CreateMap<CreateTaskDto, TaskItem>();
+        CreateMap<ChecklistItem, Task_Management.Application.Features.Tasks.DTOs.ChecklistItemDto>();
         CreateMap<TaskActivity, TaskActivityDto>();
 
         // Tags

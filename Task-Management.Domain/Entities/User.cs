@@ -17,6 +17,11 @@ public class User : BaseEntity
     // Position label (PMO, PM, ...). Display only, grants no permissions.
     public JobTitle JobTitle { get; set; } = JobTitle.None;
     public bool IsActive { get; set; } = true;
+    // Deleted by an admin: the row stays so their comments and history still
+    // resolve (shown as "Deleted user"), but every personal detail is wiped,
+    // they can't sign in, and they're hidden from every list.
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAtUtc { get; set; }
     // Admin-created accounts get a temporary password; force a change on first login.
     public bool MustChangePassword { get; set; }
     // Profile picture, relative to the file storage folder (null = none).

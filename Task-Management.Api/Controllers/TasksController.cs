@@ -77,6 +77,43 @@ public class TasksController : BaseApiController
         return HandleResult(result);
     }
 
+    // ---- Checklist ----
+
+    [HttpGet("{taskId}/checklist")]
+    public async Task<ActionResult<IEnumerable<ChecklistItemDto>>> GetChecklist(int taskId)
+    {
+        var result = await Mediator.Send(new GetChecklistQuery(taskId, CurrentUserId));
+        return HandleResult(result);
+    }
+
+    [HttpPost("{taskId}/checklist")]
+    public async Task<ActionResult<ChecklistItemDto>> AddChecklistItem(int taskId, [FromBody] CreateChecklistItemDto dto)
+    {
+        var result = await Mediator.Send(new AddChecklistItemCommand(taskId, CurrentUserId, dto.Text));
+        return HandleResult(result);
+    }
+
+    [HttpPut("{taskId}/checklist/{itemId:int}")]
+    public async Task<ActionResult<ChecklistItemDto>> UpdateChecklistItem(int taskId, int itemId, [FromBody] UpdateChecklistItemDto dto)
+    {
+        var result = await Mediator.Send(new UpdateChecklistItemCommand(taskId, itemId, CurrentUserId, dto.Text, dto.IsDone));
+        return HandleResult(result);
+    }
+
+    [HttpDelete("{taskId}/checklist/{itemId:int}")]
+    public async Task<ActionResult> DeleteChecklistItem(int taskId, int itemId)
+    {
+        var result = await Mediator.Send(new DeleteChecklistItemCommand(taskId, itemId, CurrentUserId));
+        return HandleResult(result);
+    }
+
+    [HttpPut("{taskId}/checklist/order")]
+    public async Task<ActionResult<IEnumerable<ChecklistItemDto>>> ReorderChecklist(int taskId, [FromBody] ReorderChecklistDto dto)
+    {
+        var result = await Mediator.Send(new ReorderChecklistCommand(taskId, CurrentUserId, dto.ItemIds));
+        return HandleResult(result);
+    }
+
     // ---- History ----
 
     [HttpGet("{taskId}/activity")]

@@ -14,6 +14,7 @@ public class AssignedTasksWithDetailsSpecification : BaseSpecification<TaskItem>
         AddInclude(t => t.Assignees);
         AddInclude(t => t.Comments);
         AddInclude(t => t.Attachments);
+        AddInclude(t => t.ChecklistItems); // for the "2/5" progress on cards
         AddInclude(t => t.Project!); // Include Project to get Project Name
         AddInclude($"{nameof(TaskItem.Project)}.{nameof(Project.Space)}"); // Include Space to get Space Name
 
@@ -23,6 +24,7 @@ public class AssignedTasksWithDetailsSpecification : BaseSpecification<TaskItem>
         AddInclude(t => t.SubTasks);
         AddInclude($"{nameof(TaskItem.SubTasks)}.{nameof(TaskItem.Tags)}");
         AddInclude($"{nameof(TaskItem.SubTasks)}.{nameof(TaskItem.Assignees)}");
+        AddInclude($"{nameof(TaskItem.SubTasks)}.{nameof(TaskItem.ChecklistItems)}");
         
         // Order by DueDate
         AddOrderBy(t => t.DueDate ?? DateTime.MaxValue);

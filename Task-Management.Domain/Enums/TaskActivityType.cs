@@ -21,5 +21,9 @@ public enum TaskActivityType
     CommentResolved = 15,
     CommentReopened = 16,
     AttachmentAdded = 17,
-    AttachmentDeleted = 18
+    AttachmentDeleted = 18,
+    ChecklistItemAdded = 19,
+    ChecklistItemCompleted = 20,
+    ChecklistItemReopened = 21,
+    ChecklistItemDeleted = 22
 }

@@ -95,8 +95,12 @@ public class TaskManagementContextSeed
                 new User { FirstName = "Super", LastName = "Admin 2", Email = backupEmail, ExternalId = "superadmin2-external-id" },
             };
 
-            var existingEmails = context.Users.Select(u => u.Email).ToList();
-            var missing = roster.Where(u => !existingEmails.Contains(u.Email)).ToList();
+            // A deleted account keeps its ExternalId, so a seeded account that an
+            // admin deleted isn't created again on the next start.
+            var existing = context.Users.Select(u => new { u.Email, u.ExternalId }).ToList();
+            var missing = roster
+                .Where(u => !existing.Any(e => e.Email == u.Email || e.ExternalId == u.ExternalId))
+                .ToList();
             if (missing.Count > 0)
             {
                 context.Users.AddRange(missing);
@@ -106,7 +110,10 @@ public class TaskManagementContextSeed
             var hasher = new PasswordHasher<User>();
             const string defaultPassword = "ChangeMe123!";
 
-            var usersNeedingAuth = context.Users.Where(u => u.PasswordHash == "" || u.PasswordHash == null).ToList();
+            // Deleted accounts have no password on purpose: never give them one back.
+            var usersNeedingAuth = context.Users
+                .Where(u => !u.IsDeleted && (u.PasswordHash == "" || u.PasswordHash == null))
+                .ToList();
             foreach (var u in usersNeedingAuth)
             {
                 var initialPassword = u.Email == backupEmail && !string.IsNullOrWhiteSpace(backupSuperAdminPassword)

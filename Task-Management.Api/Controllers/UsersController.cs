@@ -88,6 +88,15 @@ public class UsersController : BaseApiController
         return HandleResult(result);
     }
 
+    // Permanent; see DeleteUserCommand for exactly what happens to their data.
+    [Authorize(Roles = "Admin,SuperAdmin")]
+    [HttpDelete("{id:int}")]
+    public async Task<ActionResult> DeleteUser(int id)
+    {
+        var result = await Mediator.Send(new DeleteUserCommand(CurrentUserId, id));
+        return HandleResult(result);
+    }
+
     [Authorize(Roles = "Admin,SuperAdmin")]
     [HttpPost("{id}/reset-password")]
     public async Task<ActionResult<ManagedUserDto>> ResetPassword(int id, ResetUserPasswordDto dto)

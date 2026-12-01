@@ -10,7 +10,8 @@ public class TasksWithDetailsSpecification : BaseSpecification<TaskItem>
         AddInclude(t => t.Assignees);
         AddInclude(t => t.Comments);
         AddInclude(t => t.Attachments);
-        
+        AddInclude(t => t.ChecklistItems); // for the "2/5" progress on cards
+
         // Order by Order integer field
         AddOrderBy(t => t.Order);
     }

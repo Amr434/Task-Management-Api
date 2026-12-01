@@ -17,6 +17,10 @@ public class TaskItemDto
     // Only this user may delete the task (clients use it to hide Delete).
     public int? CreatedById { get; set; }
 
+    // Checklist progress for the "2/5" badge on cards (0/0 = no checklist).
+    public int ChecklistTotal { get; set; }
+    public int ChecklistDone { get; set; }
+
     // Additional properties for display in global views (like My Tasks)
     public string? ProjectName { get; set; }
     public string? SpaceName { get; set; }
