@@ -34,6 +34,9 @@ public class DeleteProjectCommandHandler : IRequestHandler<DeleteProjectCommand,
             return Result.Failure<bool>(new Error("Project.NotFound", $"Project with Id {request.ProjectId} was not found."));
         }
 
+        // Subtasks must be unlinked before the database can delete the tasks.
+        await ProjectDeletion.DetachSubtasksAsync(_unitOfWork, new[] { project.Id });
+
         var invitations = await _unitOfWork.Repository<Invitation>().ListAsync(
             new BaseSpecification<Invitation>(i => i.ProjectId == project.Id));
 

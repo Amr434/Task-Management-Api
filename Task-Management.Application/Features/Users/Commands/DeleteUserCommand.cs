@@ -1,5 +1,6 @@
 using MediatR;
 using Task_Management.Application.Features.Auth;
+using Task_Management.Application.Features.Projects;
 using Task_Management.Domain.Entities;
 using Task_Management.Domain.Enums;
 using Task_Management.Domain.Interfaces;
@@ -59,6 +60,15 @@ public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, Resul
 
         var id = target.Id;
 
+        // ---- Their personal space goes first, on its own ----
+        // Deleting it removes its tasks in the database, so it's done before
+        // anything below loads and edits those same tasks.
+        var spaces = _unitOfWork.Repository<Space>();
+        foreach (var personal in await spaces.ListAsync(new BaseSpecification<Space>(s => s.OwnerId == id && s.IsPersonal)))
+        {
+            await ProjectDeletion.DeleteSpaceAsync(_unitOfWork, personal);
+        }
+
         // ---- Memberships ----
         foreach (var space in await _unitOfWork.Repository<Space>().ListAsync(new SpacesWithMemberSpecification(id)))
         {
@@ -74,18 +84,10 @@ public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, Resul
         }
 
         // ---- What they own passes to the person deleting them ----
-        var spaces = _unitOfWork.Repository<Space>();
         foreach (var space in await spaces.ListAsync(new BaseSpecification<Space>(s => s.OwnerId == id)))
         {
-            if (space.IsPersonal)
-            {
-                await DeleteSpaceAsync(space);
-            }
-            else
-            {
-                space.OwnerId = actor.Id;
-                spaces.Update(space);
-            }
+            space.OwnerId = actor.Id;
+            spaces.Update(space);
         }
 
         var dashboards = _unitOfWork.Repository<Dashboard>();
@@ -153,18 +155,5 @@ public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, Resul
         {
             repo.Delete(item);
         }
-    }
-
-    // Same as deleting a space by hand: its invitations first, then the space
-    // (its projects, tasks and dashboards go with it).
-    private async Task DeleteSpaceAsync(Space space)
-    {
-        var projectIds = (await _unitOfWork.Repository<Project>()
-                .ListAsync(new BaseSpecification<Project>(p => p.SpaceId == space.Id)))
-            .Select(p => p.Id)
-            .ToList();
-        await DeleteAllAsync(new BaseSpecification<Invitation>(i =>
-            i.SpaceId == space.Id || (i.ProjectId.HasValue && projectIds.Contains(i.ProjectId.Value))));
-        _unitOfWork.Repository<Space>().Delete(space);
     }
 }

@@ -41,19 +41,7 @@ public class DeleteSpaceCommandHandler : IRequestHandler<DeleteSpaceCommand, Res
             return Result.Failure<bool>(new Error("Space.NotOwner", "Only the space owner can delete this space."));
         }
 
-        var projects = await _unitOfWork.Repository<Project>().ListAsync(new BaseSpecification<Project>(p => p.SpaceId == space.Id));
-        var projectIds = projects.Select(p => p.Id).ToList();
-
-        var invitations = await _unitOfWork.Repository<Invitation>().ListAsync(
-            new BaseSpecification<Invitation>(i => i.SpaceId == space.Id || (i.ProjectId.HasValue && projectIds.Contains(i.ProjectId.Value))));
-
-        foreach (var inv in invitations)
-        {
-            _unitOfWork.Repository<Invitation>().Delete(inv);
-        }
-
-        _unitOfWork.Repository<Space>().Delete(space);
-        await _unitOfWork.CompleteAsync();
+        await Task_Management.Application.Features.Projects.ProjectDeletion.DeleteSpaceAsync(_unitOfWork, space);
 
         return Result.Success(true);
     }
