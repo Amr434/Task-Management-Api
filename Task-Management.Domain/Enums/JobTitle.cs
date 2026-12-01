@@ -8,5 +8,6 @@ public enum JobTitle
     Pmo = 1,
     ProjectManager = 2,
     SoftwareDevelopmentLead = 3,
-    SoftwareDeveloper = 4
+    SoftwareDeveloper = 4,
+    AiDeveloper = 5
 }
