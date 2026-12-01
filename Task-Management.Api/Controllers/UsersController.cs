@@ -73,6 +73,14 @@ public class UsersController : BaseApiController
     }
 
     [Authorize(Roles = "Admin,SuperAdmin")]
+    [HttpPut("{id}/job-title")]
+    public async Task<ActionResult<ManagedUserDto>> UpdateJobTitle(int id, UpdateUserJobTitleDto dto)
+    {
+        var result = await Mediator.Send(new UpdateUserJobTitleCommand(CurrentUserId, id, dto.JobTitle));
+        return HandleResult(result);
+    }
+
+    [Authorize(Roles = "Admin,SuperAdmin")]
     [HttpPut("{id}/status")]
     public async Task<ActionResult<ManagedUserDto>> SetStatus(int id, SetUserStatusDto dto)
     {

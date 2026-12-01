@@ -16,6 +16,7 @@ public class TaskManagementDbContext : DbContext
     public DbSet<Attachment> Attachments { get; set; }
     public DbSet<RefreshToken> RefreshTokens { get; set; }
     public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
+    public DbSet<PasswordChangeCode> PasswordChangeCodes { get; set; }
     public DbSet<Invitation> Invitations { get; set; }
     public DbSet<Dashboard> Dashboards { get; set; }
     public DbSet<Notification> Notifications { get; set; }

@@ -10,4 +10,8 @@ public interface IAccountNotifier
     // They asked to reset a forgotten password: sends the link that lets them
     // choose a new one. resetToken goes in the link; it is never stored as-is.
     Task PasswordResetRequestedAsync(string email, string firstName, string resetToken, int validForMinutes);
+
+    // A signed-in user asked to change their password without the current one:
+    // sends the 6-digit code they type into the website.
+    Task PasswordChangeCodeAsync(string email, string firstName, string code, int validForMinutes);
 }

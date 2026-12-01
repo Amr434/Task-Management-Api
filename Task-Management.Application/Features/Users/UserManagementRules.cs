@@ -72,6 +72,7 @@ public static class UserManagementRules
         LastName = user.LastName,
         Email = user.Email,
         Role = (int)user.Role,
+        JobTitle = (int)user.JobTitle,
         IsActive = user.IsActive,
         MustChangePassword = user.MustChangePassword,
         AvatarUrl = AvatarUrls.For(user),

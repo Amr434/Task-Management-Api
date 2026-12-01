@@ -8,6 +8,7 @@ public class ManagedUserDto
     public string LastName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public int Role { get; set; } // UserRole: Member=0, Admin=1, SuperAdmin=2
+    public int JobTitle { get; set; } // JobTitle: None=0, Pmo=1, ProjectManager=2, SoftwareDevelopmentLead=3
     public bool IsActive { get; set; }
     public bool MustChangePassword { get; set; }
     public string? AvatarUrl { get; set; }
@@ -19,6 +20,11 @@ public class ManagedUserDto
 public class UpdateUserRoleDto
 {
     public int Role { get; set; } // 0 = Member, 1 = Admin
+}
+
+public class UpdateUserJobTitleDto
+{
+    public int JobTitle { get; set; } // 0 = None, 1 = PMO, 2 = Project Manager, 3 = Software Development Lead
 }
 
 public class SetUserStatusDto

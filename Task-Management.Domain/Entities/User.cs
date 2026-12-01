@@ -14,6 +14,8 @@ public class User : BaseEntity
     // Authentication (offline/self-hosted: hash stored locally, no external provider)
     public string PasswordHash { get; set; } = string.Empty;
     public UserRole Role { get; set; } = UserRole.Member;
+    // Position label (PMO, PM, ...). Display only, grants no permissions.
+    public JobTitle JobTitle { get; set; } = JobTitle.None;
     public bool IsActive { get; set; } = true;
     // Admin-created accounts get a temporary password; force a change on first login.
     public bool MustChangePassword { get; set; }

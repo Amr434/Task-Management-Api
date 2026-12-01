@@ -59,6 +59,10 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, R
         {
             return Result.Failure<UserDto>(new Error("Auth.InvalidRole", "Role must be 0 (Member) or 1 (Admin)."));
         }
+        if (!Enum.IsDefined(typeof(JobTitle), dto.JobTitle))
+        {
+            return Result.Failure<UserDto>(new Error("Users.InvalidJobTitle", "Unknown position."));
+        }
 
         var actorResult = await UserManagementRules.LoadActiveManagerAsync(_unitOfWork, request.ActorId);
         if (actorResult.IsFailure)
@@ -83,6 +87,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, R
             LastName = dto.LastName.Trim(),
             Email = email,
             Role = (UserRole)dto.Role,
+            JobTitle = (JobTitle)dto.JobTitle,
             IsActive = true,
             MustChangePassword = true
         };

@@ -26,12 +26,14 @@ public static class PasswordResetTokens
     public static string Hash(string token) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))).ToLowerInvariant();
 
-    // Switches off every reset link the user still has open. Called whenever
-    // their password changes or their account is deactivated, so an old email
-    // can't be used afterwards. Call before _unitOfWork.CompleteAsync() so it's
-    // saved in the same step.
+    // Switches off every reset link (and emailed password-change code) the user
+    // still has open. Called whenever their password changes or their account
+    // is deactivated, so an old email can't be used afterwards. Call before
+    // _unitOfWork.CompleteAsync() so it's saved in the same step.
     public static async Task CloseOpenAsync(IUnitOfWork unitOfWork, int userId)
     {
+        await PasswordChangeCodes.CloseOpenAsync(unitOfWork, userId);
+
         var repo = unitOfWork.Repository<PasswordResetToken>();
         var open = await repo.ListAsync(new OpenPasswordResetTokensForUserSpecification(userId));
         foreach (var token in open)

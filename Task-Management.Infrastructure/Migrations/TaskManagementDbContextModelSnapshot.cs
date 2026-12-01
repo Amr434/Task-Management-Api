@@ -313,6 +313,41 @@ namespace Task_Management.Infrastructure.Migrations
                     b.ToTable("Notifications");
                 });
 
+            modelBuilder.Entity("Task_Management.Domain.Entities.PasswordChangeCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FailedAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UsedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "UsedAtUtc");
+
+                    b.ToTable("PasswordChangeCodes");
+                });
+
             modelBuilder.Entity("Task_Management.Domain.Entities.PasswordResetToken", b =>
                 {
                     b.Property<int>("Id")
@@ -600,6 +635,9 @@ namespace Task_Management.Infrastructure.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<int>("JobTitle")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("LastDigestSentAtUtc")
                         .HasColumnType("datetime2");
 
@@ -816,6 +854,17 @@ namespace Task_Management.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("Task_Management.Domain.Entities.Notification", b =>
+                {
+                    b.HasOne("Task_Management.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Task_Management.Domain.Entities.PasswordChangeCode", b =>
                 {
                     b.HasOne("Task_Management.Domain.Entities.User", "User")
                         .WithMany()

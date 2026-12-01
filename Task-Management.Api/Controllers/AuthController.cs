@@ -82,4 +82,29 @@ public class AuthController : BaseApiController
         return Ok();
     }
 
+    // Don't remember the current password: email a 6-digit code to the signed-in user...
+    [Authorize]
+    [HttpPost("change-password/send-code")]
+    public async Task<ActionResult<PasswordChangeCodeSentDto>> SendPasswordChangeCode()
+    {
+        var result = await Mediator.Send(new SendPasswordChangeCodeCommand(CurrentUserId));
+        if (result.IsFailure)
+        {
+            return result.Error.Code == "Auth.CodeCooldown"
+                ? StatusCode(StatusCodes.Status429TooManyRequests, result.Error)
+                : BadRequest(result.Error);
+        }
+        return Ok(result.Value);
+    }
+
+    // ...then set the new password with that code.
+    [Authorize]
+    [HttpPost("change-password/with-code")]
+    public async Task<ActionResult> ChangePasswordWithCode(ChangePasswordWithCodeDto dto)
+    {
+        var result = await Mediator.Send(new ChangePasswordWithCodeCommand(CurrentUserId, dto));
+        if (result.IsFailure) return BadRequest(result.Error);
+        return Ok();
+    }
+
 }

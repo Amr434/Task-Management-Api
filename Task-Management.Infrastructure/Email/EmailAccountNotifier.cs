@@ -45,4 +45,18 @@ public class EmailAccountNotifier : IAccountNotifier
         _queue.Enqueue(new EmailMessage(email, subject, html));
         return Task.CompletedTask;
     }
+
+    public Task PasswordChangeCodeAsync(string email, string firstName, string code, int validForMinutes)
+    {
+        var greeting = string.IsNullOrWhiteSpace(firstName) ? "Hi," : $"Hi {firstName},";
+        // The code stays out of the subject: subjects are written to the server log.
+        var subject = "Your Task Management verification code";
+        var message = $"{greeting} use this code to change your password in Task Management.";
+        var detail = $"The code works once and expires in {validForMinutes} minutes. Never share it with anyone.\n"
+            + "If you didn't ask for this, someone may be signed in to your account: change your password and tell your admin.";
+
+        var html = EmailTemplates.Code(subject, message, code, detail, EmailTemplates.AccountFooter);
+        _queue.Enqueue(new EmailMessage(email, subject, html));
+        return Task.CompletedTask;
+    }
 }
