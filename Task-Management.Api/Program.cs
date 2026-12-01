@@ -172,7 +172,11 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<TaskManagementDbContext>();
         await context.Database.MigrateAsync();
-        await TaskManagementContextSeed.SeedAsync(context, loggerFactory);
+        await TaskManagementContextSeed.SeedAsync(
+            context,
+            loggerFactory,
+            app.Configuration["SeedSuperAdmin:Email"],
+            app.Configuration["SeedSuperAdmin:Password"]);
     }
     catch (Exception ex)
     {

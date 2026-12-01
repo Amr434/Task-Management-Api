@@ -7,12 +7,27 @@ namespace Task_Management.Infrastructure.Data;
 
 public class TaskManagementContextSeed
 {
-    // The one Super Admin account. Its default password is the same seeded
+    // The primary Super Admin account. Its default password is the same seeded
     // ChangeMe123! as everyone else, and it must be changed on first login.
     public const string SuperAdminEmail = "superadmin@example.com";
 
-    public static async Task SeedAsync(TaskManagementDbContext context, ILoggerFactory loggerFactory)
+    // A second Super Admin, used to regain access if the primary account's
+    // password is lost. Email and initial password can be overridden through
+    // configuration (SeedSuperAdmin:Email / SeedSuperAdmin:Password, i.e. the
+    // SeedSuperAdmin__Email / SeedSuperAdmin__Password environment variables).
+    public const string DefaultBackupSuperAdminEmail = "superadmin2@example.com";
+
+    public static async Task SeedAsync(
+        TaskManagementDbContext context,
+        ILoggerFactory loggerFactory,
+        string? backupSuperAdminEmail = null,
+        string? backupSuperAdminPassword = null)
     {
+        var backupEmail = string.IsNullOrWhiteSpace(backupSuperAdminEmail)
+            ? DefaultBackupSuperAdminEmail
+            : backupSuperAdminEmail.Trim();
+        var superAdminEmails = new[] { SuperAdminEmail, backupEmail };
+
         try
         {
             if (!context.Users.Any())
@@ -77,6 +92,7 @@ public class TaskManagementContextSeed
                 new User { FirstName = "Omar", LastName = "Hassan", Email = "omar@example.com", ExternalId = "omar-external-id" },
                 new User { FirstName = "Lina", LastName = "Youssef", Email = "lina@example.com", ExternalId = "lina-external-id" },
                 new User { FirstName = "Super", LastName = "Admin", Email = SuperAdminEmail, ExternalId = "superadmin-external-id" },
+                new User { FirstName = "Super", LastName = "Admin 2", Email = backupEmail, ExternalId = "superadmin2-external-id" },
             };
 
             var existingEmails = context.Users.Select(u => u.Email).ToList();
@@ -93,7 +109,10 @@ public class TaskManagementContextSeed
             var usersNeedingAuth = context.Users.Where(u => u.PasswordHash == "" || u.PasswordHash == null).ToList();
             foreach (var u in usersNeedingAuth)
             {
-                u.PasswordHash = hasher.HashPassword(u, defaultPassword);
+                var initialPassword = u.Email == backupEmail && !string.IsNullOrWhiteSpace(backupSuperAdminPassword)
+                    ? backupSuperAdminPassword
+                    : defaultPassword;
+                u.PasswordHash = hasher.HashPassword(u, initialPassword);
                 u.MustChangePassword = true;
                 u.IsActive = true;
             }
@@ -104,17 +123,19 @@ public class TaskManagementContextSeed
                 admin.Role = UserRole.Admin;
             }
 
-            // Exactly one Super Admin: the seeded account. Anyone else holding the
-            // role (e.g. from a manual DB edit) is brought back down to Admin.
-            foreach (var other in context.Users.Where(x => x.Role == UserRole.SuperAdmin && x.Email != SuperAdminEmail).ToList())
+            // Only the seeded Super Admin accounts hold the role. Anyone else holding
+            // it (e.g. from a manual DB edit) is brought back down to Admin.
+            foreach (var other in context.Users.Where(x => x.Role == UserRole.SuperAdmin && !superAdminEmails.Contains(x.Email)).ToList())
             {
                 other.Role = UserRole.Admin;
             }
-            var superAdmin = context.Users.FirstOrDefault(u => u.Email == SuperAdminEmail);
-            if (superAdmin is not null && (superAdmin.Role != UserRole.SuperAdmin || !superAdmin.IsActive))
+            foreach (var superAdmin in context.Users.Where(u => superAdminEmails.Contains(u.Email)).ToList())
             {
-                superAdmin.Role = UserRole.SuperAdmin;
-                superAdmin.IsActive = true;
+                if (superAdmin.Role != UserRole.SuperAdmin || !superAdmin.IsActive)
+                {
+                    superAdmin.Role = UserRole.SuperAdmin;
+                    superAdmin.IsActive = true;
+                }
             }
 
             if (usersNeedingAuth.Count > 0 || context.ChangeTracker.HasChanges())
