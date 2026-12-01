@@ -88,6 +88,15 @@ public class UsersController : BaseApiController
         return HandleResult(result);
     }
 
+    // What a delete would remove or move, for the warning before confirming.
+    [Authorize(Roles = "Admin,SuperAdmin")]
+    [HttpGet("{id:int}/delete-preview")]
+    public async Task<ActionResult<UserDeletionPreviewDto>> GetDeletionPreview(int id)
+    {
+        var result = await Mediator.Send(new GetUserDeletionPreviewQuery(CurrentUserId, id));
+        return HandleResult(result);
+    }
+
     // Permanent; see DeleteUserCommand for exactly what happens to their data.
     [Authorize(Roles = "Admin,SuperAdmin")]
     [HttpDelete("{id:int}")]

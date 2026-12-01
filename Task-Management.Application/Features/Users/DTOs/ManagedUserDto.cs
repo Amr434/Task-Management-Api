@@ -27,6 +27,20 @@ public class UpdateUserJobTitleDto
     public int JobTitle { get; set; } // 0 = None, 1 = PMO, 2 = Project Manager, 3 = Software Development Lead, 4 = Software Developer
 }
 
+// What deleting a user would do (shown in the confirmation before deleting).
+public class UserDeletionPreviewDto
+{
+    // Tasks in their Personal List: deleted for good with the account.
+    public int PersonalTasks { get; set; }
+    // How many of those are subtasks.
+    public int PersonalSubtasks { get; set; }
+    // Moved to the person deleting them.
+    public int SpacesToTransfer { get; set; }
+    public int TasksToTransfer { get; set; }
+    // Stay, shown as "Deleted user".
+    public int CommentsKept { get; set; }
+}
+
 public class SetUserStatusDto
 {
     public bool IsActive { get; set; }
