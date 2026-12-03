@@ -1,3 +1,4 @@
+using Task_Management.Application.Common;
 using MediatR;
 using Task_Management.Application.Common.Interfaces;
 using Task_Management.Application.Features.Invitations.DTOs;
@@ -68,7 +69,8 @@ public class CreateInvitationCommandHandler : IRequestHandler<CreateInvitationCo
         {
             // The inviter must have access to the space they are sharing.
             var space = await _unitOfWork.Repository<Space>()
-                .GetEntityWithSpec(new AccessibleSpaceSpecification(dto.TargetId, request.InviterId));
+                .GetEntityWithSpec(new AccessibleSpaceSpecification(dto.TargetId, request.InviterId,
+                    await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.InviterId)));
             if (space is null)
             {
                 return Result.Failure<InvitationDto>(new Error("Invitation.NoAccess", "Space not found or you don't have access to it."));
@@ -88,7 +90,8 @@ public class CreateInvitationCommandHandler : IRequestHandler<CreateInvitationCo
         else
         {
             var project = await _unitOfWork.Repository<Project>()
-                .GetEntityWithSpec(new AccessibleProjectSpecification(dto.TargetId, request.InviterId));
+                .GetEntityWithSpec(new AccessibleProjectSpecification(dto.TargetId, request.InviterId,
+                    await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.InviterId)));
             if (project is null)
             {
                 return Result.Failure<InvitationDto>(new Error("Invitation.NoAccess", "Project not found or you don't have access to it."));

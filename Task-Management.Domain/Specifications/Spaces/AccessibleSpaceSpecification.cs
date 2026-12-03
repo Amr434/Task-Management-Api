@@ -6,8 +6,10 @@ namespace Task_Management.Domain.Specifications.Spaces;
 // a null result doubles as the access check.
 public class AccessibleSpaceSpecification : BaseSpecification<Space>
 {
-    public AccessibleSpaceSpecification(int spaceId, int userId)
-        : base(s => s.Id == spaceId && (s.OwnerId == userId || s.Members.Any(m => m.Id == userId)))
+    // seeAll: the Super Admin, who can open any space except a Personal List.
+    public AccessibleSpaceSpecification(int spaceId, int userId, bool seeAll = false)
+        : base(s => s.Id == spaceId && (
+            (seeAll && !s.IsPersonal) || s.OwnerId == userId || s.Members.Any(m => m.Id == userId)))
     {
     }
 }

@@ -1,3 +1,4 @@
+using Task_Management.Application.Common;
 using AutoMapper;
 using MediatR;
 using Task_Management.Application.Features.Users.DTOs;
@@ -55,7 +56,8 @@ public class GetProjectMembersQueryHandler : IRequestHandler<GetProjectMembersQu
         // we already loaded: only people in the project may list its members.
         var hasAccess = space.OwnerId == request.UserId
             || space.Members.Any(m => m.Id == request.UserId)
-            || project.Members.Any(m => m.Id == request.UserId);
+            || project.Members.Any(m => m.Id == request.UserId)
+            || (!space.IsPersonal && await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.UserId));
         if (!hasAccess)
         {
             return Result.Failure<IEnumerable<UserDto>>(new Error("Project.NotFound", "Project not found or you don't have access to it."));

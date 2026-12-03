@@ -1,3 +1,4 @@
+using Task_Management.Application.Common;
 using MediatR;
 using Task_Management.Domain.Entities;
 using Task_Management.Domain.Interfaces;
@@ -36,7 +37,9 @@ public class DeleteSpaceCommandHandler : IRequestHandler<DeleteSpaceCommand, Res
             return Result.Failure<bool>(new Error("Space.NotFound", "Space not found."));
         }
 
-        if (space.OwnerId.HasValue && space.OwnerId != request.UserId)
+        // The owner, or the Super Admin for any shared space.
+        if (space.OwnerId.HasValue && space.OwnerId != request.UserId
+            && (space.IsPersonal || !await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.UserId)))
         {
             return Result.Failure<bool>(new Error("Space.NotOwner", "Only the space owner can delete this space."));
         }

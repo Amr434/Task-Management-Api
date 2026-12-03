@@ -1,3 +1,4 @@
+using Task_Management.Application.Common;
 using System.Text.RegularExpressions;
 using AutoMapper;
 using MediatR;
@@ -57,8 +58,9 @@ public class SearchTasksQueryHandler : IRequestHandler<SearchTasksQuery, Result<
             taskId = id;
         }
 
+        var seeAll = await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.UserId);
         var tasks = await _unitOfWork.Repository<TaskItem>()
-            .ListAsync(new SearchAccessibleTasksSpecification(request.UserId, text, taskId, MaxResults));
+            .ListAsync(new SearchAccessibleTasksSpecification(request.UserId, text, taskId, MaxResults, seeAll));
 
         var ordered = tasks
             .OrderByDescending(t => taskId != null && t.Id == taskId)

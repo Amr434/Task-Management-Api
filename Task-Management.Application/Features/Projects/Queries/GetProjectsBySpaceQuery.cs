@@ -1,3 +1,4 @@
+using Task_Management.Application.Common;
 using AutoMapper;
 using MediatR;
 using Task_Management.Application.Features.Projects.DTOs;
@@ -36,8 +37,9 @@ public class GetProjectsBySpaceQueryHandler : IRequestHandler<GetProjectsBySpace
     {
         // Space-level access (owner/member) sees every project; otherwise the
         // user only sees projects that were shared with them directly.
+        var seeAll = await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.UserId);
         var spaceAccess = await _unitOfWork.Repository<Space>()
-            .GetEntityWithSpec(new Task_Management.Domain.Specifications.Spaces.AccessibleSpaceSpecification(request.SpaceId, request.UserId));
+            .GetEntityWithSpec(new Task_Management.Domain.Specifications.Spaces.AccessibleSpaceSpecification(request.SpaceId, request.UserId, seeAll));
 
         var projects = spaceAccess is not null
             ? await _unitOfWork.Repository<Project>().ListAsync(new ProjectsBySpaceSpecification(request.SpaceId))

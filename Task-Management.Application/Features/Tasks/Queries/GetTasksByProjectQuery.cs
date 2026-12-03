@@ -1,3 +1,4 @@
+using Task_Management.Application.Common;
 using AutoMapper;
 using MediatR;
 using Task_Management.Application.Features.Tasks.DTOs;
@@ -34,8 +35,9 @@ public class GetTasksByProjectQueryHandler : IRequestHandler<GetTasksByProjectQu
     public async Task<Result<IEnumerable<TaskItemDto>>> Handle(GetTasksByProjectQuery request, CancellationToken cancellationToken)
     {
         // Tasks are visible only with project access (space owner/member or direct share).
+        var seeAll = await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.UserId);
         var access = await _unitOfWork.Repository<Project>()
-            .GetEntityWithSpec(new Task_Management.Domain.Specifications.Projects.AccessibleProjectSpecification(request.ProjectId, request.UserId));
+            .GetEntityWithSpec(new Task_Management.Domain.Specifications.Projects.AccessibleProjectSpecification(request.ProjectId, request.UserId, seeAll));
         if (access is null)
         {
             return Result.Failure<IEnumerable<TaskItemDto>>(new Error("Project.NotFound", "Project not found or you don't have access to it."));

@@ -1,3 +1,4 @@
+using Task_Management.Application.Common;
 using AutoMapper;
 using FluentValidation;
 using MediatR;
@@ -43,7 +44,8 @@ public class CreateDashboardCommandHandler : IRequestHandler<CreateDashboardComm
     public async Task<Result<DashboardDto>> Handle(CreateDashboardCommand request, CancellationToken cancellationToken)
     {
         var space = await _unitOfWork.Repository<Space>()
-            .GetEntityWithSpec(new AccessibleSpaceSpecification(request.Dto.SpaceId, request.UserId));
+            .GetEntityWithSpec(new AccessibleSpaceSpecification(request.Dto.SpaceId, request.UserId,
+                await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.UserId)));
 
         if (space is null)
         {

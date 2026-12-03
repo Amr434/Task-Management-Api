@@ -1,3 +1,4 @@
+using Task_Management.Application.Common;
 using MediatR;
 using Task_Management.Domain.Entities;
 using Task_Management.Domain.Interfaces;
@@ -39,7 +40,8 @@ public class DeleteDashboardCommandHandler : IRequestHandler<DeleteDashboardComm
         }
 
         var hasAccess = await _unitOfWork.Repository<Space>()
-            .GetEntityWithSpec(new AccessibleSpaceSpecification(dashboard.SpaceId, request.UserId));
+            .GetEntityWithSpec(new AccessibleSpaceSpecification(dashboard.SpaceId, request.UserId,
+                await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.UserId)));
 
         if (hasAccess is null)
         {

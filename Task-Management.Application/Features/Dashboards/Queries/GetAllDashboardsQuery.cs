@@ -1,3 +1,4 @@
+using Task_Management.Application.Common;
 using AutoMapper;
 using MediatR;
 using Task_Management.Application.Features.Dashboards.Commands;
@@ -33,7 +34,8 @@ public class GetAllDashboardsQueryHandler : IRequestHandler<GetAllDashboardsQuer
 
     public async Task<Result<IEnumerable<DashboardDto>>> Handle(GetAllDashboardsQuery request, CancellationToken cancellationToken)
     {
-        var spec = new DashboardsForUserSpecification(request.UserId);
+        var seeAll = await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.UserId);
+        var spec = new DashboardsForUserSpecification(request.UserId, seeAll);
         var dashboards = await _unitOfWork.Repository<Dashboard>().ListAsync(spec);
 
         var dtos = new List<DashboardDto>();

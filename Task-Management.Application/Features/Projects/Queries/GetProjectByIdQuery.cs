@@ -1,3 +1,4 @@
+using Task_Management.Application.Common;
 using AutoMapper;
 using MediatR;
 using Task_Management.Application.Features.Projects.DTOs;
@@ -33,8 +34,9 @@ public class GetProjectByIdQueryHandler : IRequestHandler<GetProjectByIdQuery, R
 
     public async Task<Result<ProjectDto>> Handle(GetProjectByIdQuery request, CancellationToken cancellationToken)
     {
+        var seeAll = await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.UserId);
         var project = await _unitOfWork.Repository<Project>()
-            .GetEntityWithSpec(new AccessibleProjectSpecification(request.ProjectId, request.UserId));
+            .GetEntityWithSpec(new AccessibleProjectSpecification(request.ProjectId, request.UserId, seeAll));
         if (project is null)
         {
             return Result.Failure<ProjectDto>(new Error("Project.NotFound", "Project not found or you don't have access to it."));

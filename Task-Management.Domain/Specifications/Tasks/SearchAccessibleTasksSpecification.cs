@@ -7,9 +7,11 @@ namespace Task_Management.Domain.Specifications.Tasks;
 // contains the search text.
 public class SearchAccessibleTasksSpecification : BaseSpecification<TaskItem>
 {
-    public SearchAccessibleTasksSpecification(int userId, string text, int? taskId, int take)
+    // seeAll: the Super Admin, who can find any task outside a Personal List.
+    public SearchAccessibleTasksSpecification(int userId, string text, int? taskId, int take, bool seeAll = false)
         : base(t =>
-            (t.Project!.Space!.OwnerId == userId ||
+            ((seeAll && !t.Project!.Space!.IsPersonal) ||
+             t.Project!.Space!.OwnerId == userId ||
              t.Project.Space.Members.Any(m => m.Id == userId) ||
              t.Project.Members.Any(m => m.Id == userId)) &&
             ((taskId != null && t.Id == taskId) || t.Title.Contains(text)))

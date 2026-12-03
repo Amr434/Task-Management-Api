@@ -1,3 +1,4 @@
+using Task_Management.Application.Common;
 using MediatR;
 using Task_Management.Domain.Entities;
 using Task_Management.Domain.Interfaces;
@@ -39,7 +40,10 @@ public class DeleteTaskCommandHandler : IRequestHandler<DeleteTaskCommand, Resul
             return Result.Failure<bool>(new Error("Task.NotFound", $"Task with Id {request.TaskId} was not found."));
         }
 
-        if (task.CreatedById != request.ActorId)
+        // The creator, or the Super Admin for any task outside a Personal List.
+        if (task.CreatedById != request.ActorId
+            && !(await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.ActorId)
+                 && await Task_Management.Application.Features.Comments.CommentAccess.CanAccessProject(_unitOfWork, task.ProjectId, request.ActorId)))
         {
             return Result.Failure<bool>(new Error("Task.Forbidden", "Only the person who created this task can delete it."));
         }

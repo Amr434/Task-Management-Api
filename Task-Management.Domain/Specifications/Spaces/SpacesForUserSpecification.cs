@@ -8,9 +8,11 @@ namespace Task_Management.Domain.Specifications.Spaces;
 // must be listed for a shared project to be reachable.
 public class SpacesForUserSpecification : BaseSpecification<Space>
 {
-    public SpacesForUserSpecification(int userId)
+    // seeAll: the Super Admin, who sees every shared space.
+    public SpacesForUserSpecification(int userId, bool seeAll = false)
         : base(s => !s.IsPersonal && (
-            s.OwnerId == userId
+            seeAll
+            || s.OwnerId == userId
             || s.Members.Any(m => m.Id == userId)
             || s.Projects.Any(p => p.Members.Any(m => m.Id == userId))))
     {

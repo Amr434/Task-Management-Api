@@ -1,3 +1,4 @@
+using Task_Management.Application.Common;
 using AutoMapper;
 using FluentValidation;
 using MediatR;
@@ -52,8 +53,10 @@ public class UpdateSpaceCommandHandler : IRequestHandler<UpdateSpaceCommand, Res
             return Result.Failure<SpaceDto>(new Error("Space.NotFound", "Space not found."));
         }
 
-        // Only the owner can edit the space itself (members can work inside it).
-        if (space.OwnerId.HasValue && space.OwnerId != request.UserId)
+        // Only the owner can edit the space itself (members can work inside it),
+        // and the Super Admin, for any shared space.
+        if (space.OwnerId.HasValue && space.OwnerId != request.UserId
+            && (space.IsPersonal || !await SuperAdminAccess.IsSuperAdminAsync(_unitOfWork, request.UserId)))
         {
             return Result.Failure<SpaceDto>(new Error("Space.NotOwner", "Only the space owner can edit this space."));
         }
