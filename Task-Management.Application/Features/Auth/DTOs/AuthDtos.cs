@@ -30,7 +30,7 @@ public class RegisterUserDto
     public string Email { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
     public int Role { get; set; } // 0 = Member, 1 = Admin (only the Super Admin can create Admins)
-    public int JobTitle { get; set; } // 0 = None, 1 = PMO, 2 = Project Manager, 3 = Software Development Lead, 4 = Software Developer, 5 = AI Developer
+    public int JobTitle { get; set; } // 0 = None, 1 = PMO, 2 = Project Manager, 3 = Software Development Lead, 4 = Software Developer, 5 = AI Developer, 6 = Odoo Implementor
 }
 
 public class ChangePasswordDto

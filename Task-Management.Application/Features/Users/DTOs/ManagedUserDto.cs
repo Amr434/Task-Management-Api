@@ -8,7 +8,7 @@ public class ManagedUserDto
     public string LastName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public int Role { get; set; } // UserRole: Member=0, Admin=1, SuperAdmin=2
-    public int JobTitle { get; set; } // JobTitle: None=0, Pmo=1, ProjectManager=2, SoftwareDevelopmentLead=3, SoftwareDeveloper=4, AiDeveloper=5
+    public int JobTitle { get; set; } // JobTitle: None=0, Pmo=1, ProjectManager=2, SoftwareDevelopmentLead=3, SoftwareDeveloper=4, AiDeveloper=5, OdooImplementor=6
     public bool IsActive { get; set; }
     public bool MustChangePassword { get; set; }
     public string? AvatarUrl { get; set; }
@@ -24,7 +24,7 @@ public class UpdateUserRoleDto
 
 public class UpdateUserJobTitleDto
 {
-    public int JobTitle { get; set; } // 0 = None, 1 = PMO, 2 = Project Manager, 3 = Software Development Lead, 4 = Software Developer, 5 = AI Developer
+    public int JobTitle { get; set; } // 0 = None, 1 = PMO, 2 = Project Manager, 3 = Software Development Lead, 4 = Software Developer, 5 = AI Developer, 6 = Odoo Implementor
 }
 
 // What deleting a user would do (shown in the confirmation before deleting).
